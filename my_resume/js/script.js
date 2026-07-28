@@ -32,7 +32,13 @@
     duration: 1.15,
     easing: (t) => Math.min(1, 1 - Math.pow(2, -10 * t)),
     smoothWheel: true,
-    syncTouch: false,
+    // Route touch scrolling through Lenis too (not just wheel). With this
+    // off, touch scroll used raw native scroll events, which on mobile
+    // read as jumpy/paged against this site's heavy scrubbed parallax —
+    // syncing touch to the same eased rAF loop as desktop fixes that.
+    syncTouch: true,
+    syncTouchLerp: 0.075,
+    touchInertiaMultiplier: 35,
   });
 
   lenis.on('scroll', ScrollTrigger.update);
