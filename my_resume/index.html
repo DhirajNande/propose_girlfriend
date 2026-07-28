@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Dhiraj Nande — The Journey</title>
+<meta name="description" content="Dhiraj Nande — Platform Engineer & DevOps Engineer. An interactive, cinematic scroll-driven portfolio." />
+
+<!-- Fonts: Space Grotesk for display type, Inter for body -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ============================================================
+     LOADER — brief premium loading veil while fonts/scripts settle
+============================================================= -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__mark">DN</div>
+  <div class="loader__bar"><span></span></div>
+</div>
+
+<!-- ============================================================
+     FIXED UI — progress bar, sound toggle
+============================================================= -->
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+<button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" aria-label="Toggle ambient sound">
+  <span class="sound-toggle__icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9v6h4l5 5V4L8 9H4z" fill="currentColor"/></svg>
+    <svg class="sound-toggle__wave" viewBox="0 0 24 24" width="16" height="16"><path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M18 6a9 9 0 0 1 0 12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+  </span>
+  <span class="sound-toggle__label">Sound off</span>
+</button>
+
+<!-- ============================================================
+     AMBIENT AUDIO — placeholders. Replace src files under
+     assets/audio/ with real recordings; muted & paused by default.
+============================================================= -->
+<audio id="sfxAmbient" loop preload="none"><source src="assets/audio/ambient-loop.mp3" type="audio/mpeg" /></audio>
+<audio id="sfxFootstep" preload="none"><source src="assets/audio/footstep.mp3" type="audio/mpeg" /></audio>
+<audio id="sfxTyping" preload="none"><source src="assets/audio/typing.mp3" type="audio/mpeg" /></audio>
+<audio id="sfxHover" preload="none"><source src="assets/audio/hover.mp3" type="audio/mpeg" /></audio>
+<audio id="sfxDeploy" preload="none"><source src="assets/audio/deploy-success.mp3" type="audio/mpeg" /></audio>
+
+<!-- ============================================================
+     REUSABLE CHARACTER TEMPLATE — a Journey-inspired robed
+     silhouette. Cloned into every "walk" scene by script.js so
+     the same figure narrates the whole story and visibly grows.
+============================================================= -->
+<template id="characterTemplate">
+  <div class="character" aria-hidden="true">
+    <svg class="character__svg" viewBox="0 0 120 170" width="120" height="170">
+      <defs>
+        <filter id="charGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="4.5" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" /><feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <ellipse class="char__shadow" cx="60" cy="158" rx="24" ry="6" />
+      <g class="char__scarf">
+        <path d="M58,78 C48,86 44,98 48,110 C50,100 54,92 60,86 Z" />
+      </g>
+      <path class="char__cloak" d="M60,72 C46,84 36,110 32,150 C32,153 88,153 88,150 C84,110 74,84 60,72 Z" />
+      <g class="char__arm-l" style="transform-origin:52px 92px">
+        <path d="M52,92 C46,102 44,112 46,122" />
+      </g>
+      <g class="char__arm-r" style="transform-origin:68px 92px">
+        <path d="M68,92 C74,102 76,112 74,122" />
+      </g>
+      <g class="char__head-group" filter="url(#charGlow)">
+        <circle class="char__head" cx="60" cy="58" r="15" />
+      </g>
+      <g class="char__cap">
+        <rect x="47" y="42" width="26" height="6" rx="1.5" />
+        <rect x="56" y="34" width="8" height="10" rx="1" />
+        <path d="M60,34 L60,26" stroke-linecap="round" />
+        <circle cx="60" cy="25" r="2.2" />
+      </g>
+      <g class="char__backpack">
+        <rect x="78" y="88" width="18" height="30" rx="6" />
+        <rect x="81" y="94" width="12" height="6" rx="2" />
+      </g>
+    </svg>
+  </div>
+</template>
+
+<!-- ============================================================
+     MAIN SCROLL TRACK
+============================================================= -->
+<main id="track">
+
+  <!-- ============================================================
+       SCENE 00 — HERO
+       Silent open. Dark sky, drifting clouds, distant mountains,
+       birds, grass. Character walks in from the left. Greeting +
+       role typewriter appear only after the walk-in.
+  ============================================================= -->
+  <section class="scene scene--hero" id="scene-hero" data-scene="hero">
+    <div class="scene-stage">
+      <div class="layer layer--sky-hero"></div>
+      <div class="layer layer--stars-fade"></div>
+      <div class="layer layer--clouds" data-speed="0.15">
+        <span class="cloud cloud--1"></span>
+        <span class="cloud cloud--2"></span>
+        <span class="cloud cloud--3"></span>
+      </div>
+      <div class="birds" aria-hidden="true">
+        <span class="bird bird--1"></span>
+        <span class="bird bird--2"></span>
+        <span class="bird bird--3"></span>
+      </div>
+      <div class="layer layer--mountains-back" data-speed="0.3"></div>
+      <div class="layer layer--mountains-front" data-speed="0.5"></div>
+      <div class="layer layer--grass" data-speed="0.9">
+        <span class="grass-blade" style="--i:0"></span>
+        <span class="grass-blade" style="--i:1"></span>
+        <span class="grass-blade" style="--i:2"></span>
+        <span class="grass-blade" style="--i:3"></span>
+        <span class="grass-blade" style="--i:4"></span>
+        <span class="grass-blade" style="--i:5"></span>
+      </div>
+
+      <div class="character-slot" data-scale="0.72" data-mood="dawn"></div>
+
+      <div class="scene-content hero-content">
+        <div class="speech-bubble hero-bubble" data-reveal-at="0.28">
+          <p>Hi 👋</p>
+          <p>I'm Dhiraj Nande.</p>
+        </div>
+        <h1 class="hero-roles" data-reveal-at="0.55">
+          <span class="typewriter" id="heroTypewriter" data-roles="Platform Engineer,Cloud Engineer,DevOps Engineer"></span>
+          <span class="typewriter__cursor" aria-hidden="true"></span>
+        </h1>
+      </div>
+
+      <div class="scroll-cue" data-reveal-at="0.75">
+        <span>Scroll to begin the journey</span>
+        <i class="scroll-cue__chevron"></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 01 — JOURNEY BEGINS (transition)
+       World starts moving faster than the character; parallax
+       intensifies as the camera settles into "follow" mode.
+  ============================================================= -->
+  <section class="scene scene--transition" id="scene-journey" data-scene="transition">
+    <div class="scene-stage">
+      <div class="layer layer--sky-dawn"></div>
+      <div class="layer layer--mountains-back" data-speed="0.35"></div>
+      <div class="layer layer--mountains-front" data-speed="0.6"></div>
+      <div class="layer layer--ground" data-speed="1.1"></div>
+      <div class="character-slot" data-scale="0.76" data-mood="dawn"></div>
+      <div class="scene-content transition-content">
+        <h2 class="kinetic-line" data-reveal-at="0.35">The journey begins.</h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 02 — EDUCATION
+  ============================================================= -->
+  <section class="scene scene--walk" id="scene-education" data-scene="walk" data-mood="dawn" data-cap-at="0.62">
+    <div class="scene-stage">
+      <div class="layer layer--sky-dawn"></div>
+      <div class="layer layer--mountains-back" data-speed="0.3"></div>
+      <div class="layer layer--ground" data-speed="1"></div>
+
+      <div class="set-piece set-piece--school" data-speed="0.55">
+        <div class="school">
+          <div class="school__roof"></div>
+          <div class="school__body">
+            <span class="school__window"></span><span class="school__window"></span><span class="school__window"></span>
+          </div>
+          <div class="school__board">
+            <p class="school__board-title">Bachelor of Engineering</p>
+            <p class="school__board-sub">Rajiv Gandhi College of Engineering Research &amp; Technology · 2014–2018</p>
+          </div>
+          <div class="school__flag"></div>
+        </div>
+      </div>
+
+      <div class="character-slot" data-scale="0.8" data-mood="dawn"></div>
+
+      <div class="scene-content">
+        <div class="speech-bubble" data-reveal-at="0.2">
+          <p>Where it all began.</p>
+        </div>
+        <div class="signboard" data-reveal-at="0.45">
+          <span class="signboard__eyebrow">Education · Aug 2014 – May 2018</span>
+          <h2>Bachelor of Engineering</h2>
+          <p>Rajiv Gandhi College of Engineering Research &amp; Technology, Chandrapur, Maharashtra</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 03 — FIRST JOB — ABHIMANYU TECHNOLOGIES (2021)
+  ============================================================= -->
+  <section class="scene scene--walk" id="scene-abhimanyu" data-scene="walk" data-mood="dawn">
+    <div class="scene-stage">
+      <div class="layer layer--sky-dawn"></div>
+      <div class="layer layer--mountains-back" data-speed="0.3"></div>
+      <div class="layer layer--ground" data-speed="1"></div>
+
+      <div class="road-sign" data-speed="0.7" data-reveal-at="0.12">
+        <span class="road-sign__year">Jun 2021 – Aug 2022</span>
+        <span class="road-sign__name">Abhimanyu Technologies</span>
+        <span class="road-sign__role">Trainee DevOps Engineer</span>
+      </div>
+
+      <div class="set-piece set-piece--office set-piece--office-sm" data-speed="0.5">
+        <div class="office office--small">
+          <span class="office__window" style="--r:0"></span>
+          <span class="office__window" style="--r:1"></span>
+          <span class="office__window" style="--r:2"></span>
+          <span class="office__window" style="--r:3"></span>
+        </div>
+      </div>
+
+      <div class="character-slot" data-scale="0.84" data-mood="dawn"></div>
+
+      <div class="scene-content">
+        <div class="speech-bubble" data-reveal-at="0.35">
+          <p>My DevOps journey started here.</p>
+        </div>
+        <div class="tech-cards" data-reveal-at="0.55">
+          <span class="tech-card">AWS</span>
+          <span class="tech-card">Terraform</span>
+          <span class="tech-card">PowerShell</span>
+          <span class="tech-card">Linux</span>
+          <span class="tech-card">Ansible</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 04 — SECOND JOB — SMARTGIG TECHNOLOGIES
+  ============================================================= -->
+  <section class="scene scene--walk" id="scene-smartgig" data-scene="walk" data-mood="bright">
+    <div class="scene-stage">
+      <div class="layer layer--sky-bright"></div>
+      <div class="layer layer--mountains-back" data-speed="0.3"></div>
+      <div class="layer layer--ground" data-speed="1"></div>
+
+      <div class="road-sign" data-speed="0.7" data-reveal-at="0.08">
+        <span class="road-sign__year">Nov 2022 – Jun 2024</span>
+        <span class="road-sign__name">SmartGig Technologies</span>
+        <span class="road-sign__role">DevOps Engineer</span>
+      </div>
+
+      <div class="set-piece set-piece--ship" data-speed="0.45">
+        <div class="ship">
+          <div class="ship__hull"></div>
+          <div class="ship__containers">
+            <span class="crate crate--a"></span>
+            <span class="crate crate--b"></span>
+            <span class="crate crate--c"></span>
+            <span class="crate crate--d"></span>
+          </div>
+          <div class="k8s-wheel" aria-hidden="true">
+            <svg viewBox="0 0 100 100"><path d="M50 8 L58 28 L80 24 L68 42 L86 50 L68 58 L80 76 L58 72 L50 92 L42 72 L20 76 L32 58 L14 50 L32 42 L20 24 L42 28 Z" fill="none" stroke="currentColor" stroke-width="4"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="character-slot" data-scale="0.88" data-mood="bright"></div>
+
+      <div class="scene-content">
+        <div class="speech-bubble" data-reveal-at="0.18">
+          <p>Scaling with containers and orchestration.</p>
+        </div>
+
+        <div class="pipeline-strip" data-reveal-at="0.4">
+          <span class="pipeline-node">Git</span>
+          <i class="pipeline-arrow"></i>
+          <span class="pipeline-node">Jenkins</span>
+          <i class="pipeline-arrow"></i>
+          <span class="pipeline-node">Docker</span>
+          <i class="pipeline-arrow"></i>
+          <span class="pipeline-node">Kubernetes</span>
+          <i class="pipeline-arrow"></i>
+          <span class="pipeline-node pipeline-node--end">Production</span>
+          <span class="pipeline-packet"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 05 — JP MORGAN CHASE
+  ============================================================= -->
+  <section class="scene scene--walk" id="scene-jpmorgan" data-scene="walk" data-mood="corporate">
+    <div class="scene-stage">
+      <div class="layer layer--sky-corporate"></div>
+      <div class="layer layer--skyline" data-speed="0.35">
+        <span class="tower" style="--h:0.5;--x:6%"></span>
+        <span class="tower" style="--h:0.75;--x:16%"></span>
+        <span class="tower" style="--h:0.6;--x:27%"></span>
+        <span class="tower" style="--h:0.9;--x:40%"></span>
+        <span class="tower" style="--h:0.65;--x:55%"></span>
+        <span class="tower" style="--h:0.8;--x:68%"></span>
+        <span class="tower" style="--h:0.55;--x:80%"></span>
+        <span class="tower" style="--h:0.7;--x:90%"></span>
+      </div>
+      <div class="layer layer--ground layer--ground-corp" data-speed="1"></div>
+
+      <div class="set-piece set-piece--racks" data-speed="0.55">
+        <div class="racks">
+          <div class="rack"><span></span><span></span><span></span><span></span></div>
+          <div class="rack"><span></span><span></span><span></span><span></span></div>
+          <div class="dash">
+            <span class="dash__bar" style="--v:60%"></span>
+            <span class="dash__bar" style="--v:85%"></span>
+            <span class="dash__bar" style="--v:40%"></span>
+            <span class="dash__bar" style="--v:70%"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="character-slot" data-scale="0.92" data-mood="corporate"></div>
+
+      <div class="scene-content">
+        <div class="speech-bubble" data-reveal-at="0.2">
+          <p>Worked on enterprise infrastructure.</p>
+        </div>
+        <div class="signboard" data-reveal-at="0.4">
+          <span class="signboard__eyebrow">June 2024 – June 2025</span>
+          <h2>JP Morgan Chase &amp; Co</h2>
+          <p>DevOps Engineer</p>
+        </div>
+        <div class="tech-cards" data-reveal-at="0.58">
+          <span class="tech-card">Terraform</span>
+          <span class="tech-card">Ansible</span>
+          <span class="tech-card">AWS</span>
+          <span class="tech-card">Azure</span>
+          <span class="tech-card">Linux</span>
+          <span class="tech-card">CI/CD</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 06 — CURRENT COMPANY — AMDOCS (climax)
+  ============================================================= -->
+  <section class="scene scene--walk scene--climax" id="scene-amdocs" data-scene="walk" data-mood="climax">
+    <div class="scene-stage">
+      <div class="layer layer--sky-climax"></div>
+      <div class="layer layer--grid-floor" data-speed="0.4"></div>
+      <div class="layer layer--data-lines" data-speed="0.5">
+        <span class="data-packet" style="--d:0"></span>
+        <span class="data-packet" style="--d:1"></span>
+        <span class="data-packet" style="--d:2"></span>
+        <span class="data-packet" style="--d:3"></span>
+      </div>
+
+      <div class="set-piece set-piece--cloudcity" data-speed="0.3">
+        <span class="citytower citytower--1"></span>
+        <span class="citytower citytower--2"></span>
+        <span class="citytower citytower--3"></span>
+        <span class="citytower citytower--4"></span>
+      </div>
+
+      <div class="set-piece set-piece--assembly" data-speed="0.5">
+        <div class="assembly">
+          <span class="assembly__block b1"></span>
+          <span class="assembly__block b2"></span>
+          <span class="assembly__block b3"></span>
+          <span class="ami-badge">Golden AMI</span>
+        </div>
+      </div>
+
+      <div class="character-slot" data-scale="1.05" data-mood="climax"></div>
+
+      <div class="scene-content">
+        <div class="signboard signboard--climax" data-reveal-at="0.15">
+          <span class="signboard__eyebrow">June 2025 – Present</span>
+          <h2>Amdocs</h2>
+          <p>Platform Engineer · Mainframe to Cloud Migration</p>
+        </div>
+
+        <div class="health-row" data-reveal-at="0.5">
+          <span class="health-dot"></span><span class="health-dot"></span>
+          <span class="health-dot"></span><span class="health-dot"></span>
+          <span class="health-label">All systems healthy</span>
+        </div>
+
+        <div class="pipeline-strip pipeline-strip--compact" data-reveal-at="0.65">
+          <span class="pipeline-node">GitHub Actions</span>
+          <i class="pipeline-arrow"></i>
+          <span class="pipeline-node">Terraform</span>
+          <i class="pipeline-arrow"></i>
+          <span class="pipeline-node pipeline-node--end">Cloud</span>
+          <span class="pipeline-packet"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 07 — SKILLS — holographic control room
+  ============================================================= -->
+  <section class="scene scene--panel" id="scene-skills" data-scene="skills">
+    <div class="scene-stage scene-stage--panel">
+      <div class="layer layer--sky-climax"></div>
+      <div class="layer layer--grid-floor" data-speed="0.2"></div>
+
+      <div class="panel-content">
+        <p class="section-eyebrow">Skills &amp; Toolkit</p>
+        <h2 class="section-title">Everything I ship with</h2>
+        <p class="skills-subtitle">Dashed tiles mark what I'm actively growing into — MLOps and AI-ready infrastructure.</p>
+
+        <div class="skills-grid" id="skillsGrid">
+          <!-- populated by script.js from SKILLS config -->
+        </div>
+
+        <div class="skill-detail" id="skillDetail" aria-live="polite">
+          <p class="skill-detail__hint">Hover or focus a technology to see details.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 08 — ARCHITECTURE — continuous deployment pipeline
+  ============================================================= -->
+  <section class="scene scene--panel" id="scene-architecture" data-scene="architecture">
+    <div class="scene-stage scene-stage--panel">
+      <div class="layer layer--sky-corporate"></div>
+
+      <div class="panel-content">
+        <p class="section-eyebrow">Architecture</p>
+        <h2 class="section-title">How I ship to production</h2>
+
+        <div class="arch-pipeline" id="archPipeline">
+          <div class="arch-node"><span class="arch-node__icon" data-icon="dev"></span><span>Developer</span></div>
+          <div class="arch-track" style="--i:0"><span class="arch-packet"></span></div>
+          <div class="arch-node"><span class="arch-node__icon" data-icon="gh"></span><span>GitHub</span></div>
+          <div class="arch-track" style="--i:1"><span class="arch-packet"></span></div>
+          <div class="arch-node"><span class="arch-node__icon" data-icon="gha"></span><span>GitHub Actions</span></div>
+          <div class="arch-track" style="--i:2"><span class="arch-packet"></span></div>
+          <div class="arch-node"><span class="arch-node__icon" data-icon="tf"></span><span>Terraform</span></div>
+          <div class="arch-track" style="--i:3"><span class="arch-packet"></span></div>
+          <div class="arch-node"><span class="arch-node__icon" data-icon="aws"></span><span>AWS</span></div>
+          <div class="arch-track" style="--i:4"><span class="arch-packet"></span></div>
+          <div class="arch-node"><span class="arch-node__icon" data-icon="k8s"></span><span>Kubernetes</span></div>
+          <div class="arch-track" style="--i:5"><span class="arch-packet"></span></div>
+          <div class="arch-node arch-node--end"><span class="arch-node__icon" data-icon="prod"></span><span>Production</span><i class="arch-node__pulse"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 09 — ACHIEVEMENTS — animated counters
+  ============================================================= -->
+  <section class="scene scene--panel" id="scene-achievements" data-scene="achievements">
+    <div class="scene-stage scene-stage--panel">
+      <div class="layer layer--sky-dawn"></div>
+
+      <div class="panel-content">
+        <p class="section-eyebrow">Achievements</p>
+        <h2 class="section-title">The numbers behind the journey</h2>
+
+        <div class="counters-grid">
+          <div class="counter-card">
+            <span class="counter-value" data-target="5" data-suffix="+">0</span>
+            <span class="counter-label">Years Experience</span>
+          </div>
+          <div class="counter-card">
+            <span class="counter-value" data-target="4" data-suffix="+">0</span>
+            <span class="counter-label">Companies</span>
+          </div>
+          <div class="counter-card">
+            <span class="counter-value" data-target="100" data-suffix="+">0</span>
+            <span class="counter-label">Deployments</span>
+          </div>
+          <div class="counter-card">
+            <span class="counter-value counter-value--text">AWS + Azure</span>
+            <span class="counter-label">Cloud Platforms</span>
+          </div>
+          <div class="counter-card">
+            <span class="counter-value" data-target="1000" data-suffix="+">0</span>
+            <span class="counter-label">Automation Hours Saved</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 10 — ABOUT ME — campfire
+  ============================================================= -->
+  <section class="scene scene--panel scene--night" id="scene-about" data-scene="about">
+    <div class="scene-stage scene-stage--panel">
+      <div class="layer layer--sky-night"></div>
+      <div class="stars" id="starField"></div>
+      <div class="moon"></div>
+
+      <div class="campfire">
+        <div class="campfire__flame f1"></div>
+        <div class="campfire__flame f2"></div>
+        <div class="campfire__flame f3"></div>
+        <div class="campfire__logs"></div>
+        <div class="campfire__glow"></div>
+      </div>
+
+      <div class="character-slot character-slot--sit" data-scale="1" data-mood="night"></div>
+
+      <div class="panel-content panel-content--about">
+        <p class="section-eyebrow">About Me</p>
+        <h2 class="section-title">Beyond the terminal</h2>
+        <div class="about-chips">
+          <span class="about-chip">Photography</span>
+          <span class="about-chip">Travel</span>
+          <span class="about-chip">Learning Cloud Technologies</span>
+          <span class="about-chip">Building Automation</span>
+          <span class="about-chip">Open Source</span>
+          <span class="about-chip">Fitness Journey</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 11 — RESUME DOWNLOAD
+  ============================================================= -->
+  <section class="scene scene--panel scene--night" id="scene-resume" data-scene="resume">
+    <div class="scene-stage scene-stage--panel">
+      <div class="layer layer--sky-night"></div>
+      <div class="stars" id="starFieldResume"></div>
+
+      <div class="character-slot character-slot--pack" data-scale="1" data-mood="night"></div>
+
+      <div class="resume-paper" aria-hidden="true">
+        <span class="resume-paper__line"></span>
+        <span class="resume-paper__line"></span>
+        <span class="resume-paper__line"></span>
+        <span class="resume-paper__line short"></span>
+      </div>
+
+      <div class="panel-content">
+        <p class="section-eyebrow">Take it with you</p>
+        <h2 class="section-title">Let's build something together</h2>
+
+        <div class="resume-actions">
+          <a class="btn btn--primary" href="assets/dhiraj-nande-resume.pdf" download>
+            <span>Download Resume</span>
+          </a>
+          <a class="btn" href="https://www.linkedin.com/in/dhiraj-nande-o09" target="_blank" rel="noopener">
+            <span>LinkedIn</span>
+          </a>
+          <a class="btn" href="#" data-placeholder-link="github" target="_blank" rel="noopener">
+            <span>GitHub</span>
+          </a>
+          <a class="btn" href="mailto:dhirajnande7@email.com">
+            <span>Email</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCENE 12 — FINALE — deployment successful
+  ============================================================= -->
+  <section class="scene scene--panel scene--night scene--finale" id="scene-finale" data-scene="finale">
+    <div class="scene-stage scene-stage--panel">
+      <div class="layer layer--sky-night" id="finaleSky"></div>
+      <canvas id="fireworksCanvas" class="fireworks-canvas" aria-hidden="true"></canvas>
+
+      <div class="server-tower" id="serverTower">
+        <div class="server-tower__unit"><span></span></div>
+        <div class="server-tower__unit"><span></span></div>
+        <div class="server-tower__unit"><span></span></div>
+        <div class="server-tower__unit"><span></span></div>
+        <button class="server-tower__button" id="deployButton" type="button" aria-label="Deploy">Enter</button>
+      </div>
+
+      <div class="character-slot" data-scale="1.05" data-mood="climax"></div>
+
+      <div class="panel-content finale-content">
+        <h2 class="finale-title" id="finaleTitle">Deployment Successful</h2>
+        <p class="finale-sub">Welcome to my journey.</p>
+
+        <div class="finale-contact" id="finaleContact">
+          <p class="finale-contact__name">Dhiraj Nande</p>
+          <p class="finale-contact__role">Platform Engineer · DevOps Engineer</p>
+          <div class="resume-actions">
+            <a class="btn btn--primary" href="assets/dhiraj-nande-resume.pdf" download><span>Download Resume</span></a>
+            <a class="btn" href="https://www.linkedin.com/in/dhiraj-nande-o09" target="_blank" rel="noopener"><span>LinkedIn</span></a>
+            <a class="btn" href="#" data-placeholder-link="github" target="_blank" rel="noopener"><span>GitHub</span></a>
+            <a class="btn" href="mailto:dhirajnande7@email.com"><span>Email</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     LIBRARIES (CDN) — GSAP core + ScrollTrigger, Lenis smooth scroll
+============================================================= -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+
+<script src="js/script.js"></script>
+</body>
+</html>
