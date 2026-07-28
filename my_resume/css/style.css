@@ -361,7 +361,6 @@ ul{ list-style:none; }
 .signboard h2{ font-family:var(--font-display); font-size:clamp(22px,3vw,32px); margin-bottom:6px; }
 .signboard p{ color:var(--text-2); font-size:14px; }
 .signboard--climax h2{ background:linear-gradient(90deg,var(--accent-climax),#ffe6bd); -webkit-background-clip:text; background-clip:text; color:transparent; }
-.signboard--climax{ position:absolute; top:10vh; left:50%; transform:translateX(-50%); }
 
 .road-sign{
   position:absolute; left:12%; bottom:34%; z-index:7;
