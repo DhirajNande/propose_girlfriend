@@ -285,7 +285,7 @@
     { name: 'CloudWatch', years: '5+ yrs', desc: 'Native AWS monitoring, alarms, and log insights.' },
     { name: 'SonarQube', years: 'Working knowledge', desc: 'Static code analysis as part of DevSecOps quality gates.' },
     { name: 'AWS CloudFormation', years: 'Working knowledge', desc: 'Native AWS infrastructure as code alongside Terraform.' },
-    { name: 'Packer', years: 'Working knowledge', desc: 'Building golden AMIs with Terraform and Ansible to standardize provisioning.' },
+    { name: 'Packer', years: 'Working knowledge', desc: 'Building Packer AMIs with Terraform and Ansible to standardize provisioning.' },
 
     // DevSecOps
     { name: 'Secrets Management', years: '3+ yrs', desc: 'AWS Secrets Manager and Azure Key Vault to keep credentials out of code and pipelines.' },
