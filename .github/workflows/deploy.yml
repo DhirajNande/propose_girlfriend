@@ -1,0 +1,47 @@
+name: Deploy Portfolio
+
+# Deploys my_resume/ to the EC2 box (nginx, webroot /var/www/html) whenever
+# main changes under that folder. Needs two repo secrets:
+#   PRIVATE_KEY -> the SSH private key matching a key already authorized
+#                  on the server (~/.ssh/authorized_keys for the ubuntu user)
+#   PUBLIC_IP   -> the EC2 instance's public IP (or hostname)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'my_resume/**'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Rsync site to staging dir on server
+        uses: easingthemes/ssh-deploy@v5
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
+          REMOTE_HOST: ${{ secrets.PUBLIC_IP }}
+          REMOTE_USER: ubuntu
+          SOURCE: 'my_resume/'
+          TARGET: '/home/ubuntu/deploy_staging/'
+          ARGS: '-avzr --delete'
+
+      # Staging dir is owned by ubuntu (no sudo needed for rsync above).
+      # /var/www/html is root-owned, so the move to the real webroot and
+      # the nginx reload run as a separate sudo step over SSH.
+      - name: Publish to nginx webroot
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.PUBLIC_IP }}
+          username: ubuntu
+          key: ${{ secrets.PRIVATE_KEY }}
+          script: |
+            sudo rsync -a --delete /home/ubuntu/deploy_staging/ /var/www/html/
+            sudo chown -R www-data:www-data /var/www/html
+            sudo nginx -t
+            sudo systemctl reload nginx
